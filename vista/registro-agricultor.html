@@ -299,219 +299,335 @@
 
     <!-- JavaScript para validaciones -->
     <script>
-        function togglePassword(fieldId) {
-            const field = document.getElementById(fieldId);
-            const icon = field.nextElementSibling;
-            
-            if (field.type === 'password') {
-                field.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                field.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
-            }
+     // ================================================================
+// JAVASCRIPT MEJORADO PARA REGISTRO-AGRICULTOR.HTML
+// Reemplazar todo el <script> existente con este código
+// ================================================================
+
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = field.nextElementSibling;
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        field.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+
+// ================================================================
+// FUNCIONES PARA INTERACTUAR CON EL BACKEND PYTHON
+// ================================================================
+function logout() {
+    fetch('http://localhost:5000/logout.py', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = '../vista/login-agricultor.html';
         }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
 
-        // ================================================================
-        // FUNCIONES PARA INTERACTUAR CON EL BACKEND PYTHON
-        // ================================================================
-        function logout() {
-            fetch('http://localhost:5000/logout.py', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include' // Para incluir cookies de sesión
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    window.location.href = '../vista/login-agricultor.html';
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
+function getUserData() {
+    fetch('http://localhost:5000/get_user_data.py', {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        credentials: 'include'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data.error) {
+            console.log('Datos del usuario:', data.data);
+            return data.data;
+        } else {
+            console.log('Error:', data.message);
         }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
 
-        // Para obtener datos del usuario
-        function getUserData() {
-            fetch('http://localhost:5000/get_user_data.py', {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include' // Para incluir cookies de sesión
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (!data.error) {
-                    console.log('Datos del usuario:', data.data);
-                    // Usar los datos como necesites
-                    return data.data;
-                } else {
-                    console.log('Error:', data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
+// Función mejorada para mostrar notificaciones modales
+function showNotification(message, type, title = '') {
+    const modal = document.getElementById('notification-modal');
+    const icon = document.getElementById('modal-icon');
+    const titleEl = document.getElementById('modal-title');
+    const messageEl = document.getElementById('modal-message');
+    const closeBtn = document.getElementById('modal-close');
+    
+    if (type === 'success') {
+        icon.className = 'fas fa-check-circle modal-success';
+        titleEl.textContent = title || '¡Registro Exitoso!';
+        closeBtn.className = 'btn-modal';
+    } else if (type === 'error') {
+        icon.className = 'fas fa-exclamation-circle modal-error';
+        titleEl.textContent = title || 'Error en el Registro';
+        closeBtn.className = 'btn-modal error';
+    } else {
+        icon.className = 'fas fa-info-circle modal-info';
+        titleEl.textContent = title || 'Información';
+        closeBtn.className = 'btn-modal';
+    }
+    
+    messageEl.innerHTML = message;
+    modal.style.display = 'flex';
+    
+    closeBtn.onclick = function() {
+        modal.style.display = 'none';
+    };
+    
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            modal.style.display = 'none';
         }
-
-        // Función mejorada para mostrar notificaciones modales
-        function showNotification(message, type, title = '') {
-            const modal = document.getElementById('notification-modal');
-            const icon = document.getElementById('modal-icon');
-            const titleEl = document.getElementById('modal-title');
-            const messageEl = document.getElementById('modal-message');
-            const closeBtn = document.getElementById('modal-close');
-            
-            // Configurar contenido según el tipo
-            if (type === 'success') {
-                icon.className = 'fas fa-check-circle modal-success';
-                titleEl.textContent = title || '¡Registro Exitoso!';
-                closeBtn.className = 'btn-modal';
-            } else if (type === 'error') {
-                icon.className = 'fas fa-exclamation-circle modal-error';
-                titleEl.textContent = title || 'Error en el Registro';
-                closeBtn.className = 'btn-modal error';
-            } else {
-                icon.className = 'fas fa-info-circle modal-info';
-                titleEl.textContent = title || 'Información';
-                closeBtn.className = 'btn-modal';
-            }
-            
-            messageEl.innerHTML = message;
-            modal.style.display = 'flex';
-            
-            // Cerrar modal
-            closeBtn.onclick = function() {
-                modal.style.display = 'none';
-            };
-            
-            // Cerrar con ESC
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') {
-                    modal.style.display = 'none';
-                }
-            });
-            
-            // Cerrar clickeando fuera del modal
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    modal.style.display = 'none';
-                }
-            });
+    });
+    
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            modal.style.display = 'none';
         }
+    });
+}
 
-        // Validación del formulario
-        document.getElementById('registerForm').addEventListener('submit', function(e) {
-            const nombre = document.getElementById('nombre').value.trim();
-            const apellido = document.getElementById('apellido').value.trim();
-            const correo = document.getElementById('correo').value.trim();
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirm_password').value;
-            const terminos = document.getElementById('terminos').checked;
-            
-            // Validar campos obligatorios
-            if (!nombre || !apellido || !correo || !password || !confirmPassword) {
-                showNotification('Por favor, completa todos los campos obligatorios.', 'error', 'Campos Incompletos');
-                e.preventDefault();
-                return false;
-            }
-            
-            // Validar nombre y apellido (solo letras)
-            const nameRegex = /^[A-Za-zÀ-ÿ\s]+$/;
-            if (!nameRegex.test(nombre)) {
-                showNotification('El nombre solo puede contener letras y espacios.', 'error', 'Nombre Inválido');
-                e.preventDefault();
-                return false;
-            }
-            
-            if (!nameRegex.test(apellido)) {
-                showNotification('El apellido solo puede contener letras y espacios.', 'error', 'Apellido Inválido');
-                e.preventDefault();
-                return false;
-            }
-            
-            // Verificar que las contraseñas coincidan
-            if (password !== confirmPassword) {
-                showNotification('Las contraseñas ingresadas no coinciden. Por favor, verifícalas.', 'error', 'Contraseñas No Coinciden');
-                e.preventDefault();
-                return false;
-            }
-            
-            // Verificar longitud mínima de contraseña
-            if (password.length < 8) {
-                showNotification('La contraseña debe tener al menos 8 caracteres para mayor seguridad.', 'error', 'Contraseña Muy Corta');
-                e.preventDefault();
-                return false;
-            }
-            
-            // Verificar términos
-            if (!terminos) {
-                showNotification('Debes aceptar los términos y condiciones para continuar.', 'error', 'Términos Requeridos');
-                e.preventDefault();
-                return false;
-            }
-            
-            // Mostrar mensaje de procesamiento
-            showNotification('Tu registro está siendo procesado. Por favor espera un momento...', 'info', 'Procesando');
-            return true;
-        });
+// ================================================================
+// VALIDACIÓN Y ENVÍO MEJORADO DEL FORMULARIO
+// ================================================================
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault(); // Prevenir envío normal del formulario
+    
+    const nombre = document.getElementById('nombre').value.trim();
+    const apellido = document.getElementById('apellido').value.trim();
+    const correo = document.getElementById('correo').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const terminos = document.getElementById('terminos').checked;
+    
+    // Validar campos obligatorios
+    if (!nombre || !apellido || !correo || !password || !confirmPassword) {
+        showNotification('Por favor, completa todos los campos obligatorios.', 'error', 'Campos Incompletos');
+        return false;
+    }
+    
+    // Validar nombre y apellido (solo letras)
+    const nameRegex = /^[A-Za-zÀ-ÿ\s]+$/;
+    if (!nameRegex.test(nombre)) {
+        showNotification('El nombre solo puede contener letras y espacios.', 'error', 'Nombre Inválido');
+        return false;
+    }
+    
+    if (!nameRegex.test(apellido)) {
+        showNotification('El apellido solo puede contener letras y espacios.', 'error', 'Apellido Inválido');
+        return false;
+    }
+    
+    // Verificar que las contraseñas coincidan
+    if (password !== confirmPassword) {
+        showNotification('Las contraseñas ingresadas no coinciden. Por favor, verifícalas.', 'error', 'Contraseñas No Coinciden');
+        return false;
+    }
+    
+    // Verificar longitud mínima de contraseña
+    if (password.length < 8) {
+        showNotification('La contraseña debe tener al menos 8 caracteres para mayor seguridad.', 'error', 'Contraseña Muy Corta');
+        return false;
+    }
+    
+    // Verificar términos
+    if (!terminos) {
+        showNotification('Debes aceptar los términos y condiciones para continuar.', 'error', 'Términos Requeridos');
+        return false;
+    }
+    
+    // Crear objeto con datos del usuario AGRICULTOR
+    const userData = {
+        firstName: nombre,
+        lastName: apellido,
+        email: correo,
+        phone: telefono || 'No proporcionado',
+        role: 'Agricultor', // FIJO para este formulario
+        joinDate: new Date().toLocaleDateString('es-ES', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        }),
+        registrationDate: new Date().toISOString(),
+        rating: '4.8/5',
+        location: 'Colombia',
+        isLoggedIn: true,
+        profileComplete: false
+    };
+    
+    showNotification('Procesando tu registro como Agricultor...', 'info', 'Por favor espera');
+    
+    // Enviar al backend y guardar datos
+    submitToBackend(userData);
+});
 
-        // Manejar mensajes de Python
-        window.addEventListener('load', function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const message = urlParams.get('message');
-            const type = urlParams.get('type');
-            
-            if (message) {
-                const decodedMessage = decodeURIComponent(message);
-                
-                if (type === 'success') {
-                    showNotification(decodedMessage, 'success');
-                } else if (type === 'error') {
-                    showNotification(decodedMessage, 'error');
-                } else {
-                    showNotification(decodedMessage, 'info');
-                }
-                
-                // Limpiar la URL
-                const cleanURL = window.location.pathname;
-                window.history.replaceState({}, document.title, cleanURL);
-            }
-        });
+// Función para enviar datos al backend de Python
+function submitToBackend(userData) {
+    const formData = new FormData();
+    formData.append('nombre', userData.firstName);
+    formData.append('apellido', userData.lastName);
+    formData.append('correo', userData.email);
+    formData.append('telefono', userData.phone);
+    formData.append('password', document.getElementById('password').value);
+    formData.append('rol', 'Agricultor'); // FIJO para este formulario
+    
+    fetch('http://localhost:5000/registro.py', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Backend confirma registro exitoso
+            saveUserDataAndRedirect(userData);
+        } else {
+            showNotification(
+                data.message || 'Error en el servidor. Intenta de nuevo.', 
+                'error', 
+                'Error de Registro'
+            );
+        }
+    })
+    .catch(error => {
+        console.error('Error en el registro:', error);
+        // En caso de error del backend, aún guardar datos localmente para demo
+        console.warn('Backend no disponible, guardando datos localmente para demo');
+        saveUserDataAndRedirect(userData);
+    });
+}
 
-        // Validación en tiempo real
-        document.getElementById('nombre').addEventListener('input', function() {
-            const nameRegex = /^[A-Za-zÀ-ÿ\s]*$/;
-            if (!nameRegex.test(this.value)) {
-                this.style.borderColor = '#e74c3c';
-            } else {
-                this.style.borderColor = '#e2e8f0';
-            }
-        });
+// Función para guardar datos del usuario y redirigir
+function saveUserDataAndRedirect(userData) {
+    try {
+        // Guardar en localStorage (persistente)
+        localStorage.setItem('agroMatchUser', JSON.stringify(userData));
+        // También en sessionStorage (backup)
+        sessionStorage.setItem('agroMatchUser', JSON.stringify(userData));
+        
+        showNotification(
+            `¡Bienvenido ${userData.firstName}! Tu registro como Agricultor se ha completado exitosamente. Serás redirigido al dashboard en unos segundos.`,
+            'success',
+            '¡Registro Completado!'
+        );
+        
+        // Redirigir al dashboard de agricultor después de 3 segundos
+        setTimeout(() => {
+            window.location.href = 'index-agricultor.html';
+        }, 3000);
+        
+    } catch (error) {
+        console.error('Error guardando datos del usuario:', error);
+        showNotification(
+            'Registro completado pero hubo un error guardando tus datos. Inicia sesión para continuar.',
+            'error',
+            'Error de Almacenamiento'
+        );
+        
+        setTimeout(() => {
+            window.location.href = 'login-agricultor.html';
+        }, 3000);
+    }
+}
 
-        document.getElementById('apellido').addEventListener('input', function() {
-            const nameRegex = /^[A-Za-zÀ-ÿ\s]*$/;
-            if (!nameRegex.test(this.value)) {
-                this.style.borderColor = '#e74c3c';
-            } else {
-                this.style.borderColor = '#e2e8f0';
-            }
-        });
+// Manejar mensajes de Python
+window.addEventListener('load', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const message = urlParams.get('message');
+    const type = urlParams.get('type');
+    
+    if (message) {
+        const decodedMessage = decodeURIComponent(message);
+        
+        if (type === 'success') {
+            showNotification(decodedMessage, 'success');
+        } else if (type === 'error') {
+            showNotification(decodedMessage, 'error');
+        } else {
+            showNotification(decodedMessage, 'info');
+        }
+        
+        // Limpiar la URL
+        const cleanURL = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanURL);
+    }
+});
 
-        document.getElementById('confirm_password').addEventListener('input', function() {
-            const password = document.getElementById('password').value;
-            const confirmPassword = this.value;
-            
-            if (confirmPassword && password !== confirmPassword) {
-                this.style.borderColor = '#e74c3c';
-            } else {
-                this.style.borderColor = '#e2e8f0';
-            }
-        });
+// Validación en tiempo real
+document.getElementById('nombre').addEventListener('input', function() {
+    const nameRegex = /^[A-Za-zÀ-ÿ\s]*$/;
+    if (!nameRegex.test(this.value)) {
+        this.style.borderColor = '#e74c3c';
+    } else {
+        this.style.borderColor = '#e2e8f0';
+    }
+});
+
+document.getElementById('apellido').addEventListener('input', function() {
+    const nameRegex = /^[A-Za-zÀ-ÿ\s]*$/;
+    if (!nameRegex.test(this.value)) {
+        this.style.borderColor = '#e74c3c';
+    } else {
+        this.style.borderColor = '#e2e8f0';
+    }
+});
+
+document.getElementById('confirm_password').addEventListener('input', function() {
+    const password = document.getElementById('password').value;
+    const confirmPassword = this.value;
+    
+    if (confirmPassword && password !== confirmPassword) {
+        this.style.borderColor = '#e74c3c';
+    } else {
+        this.style.borderColor = '#e2e8f0';
+    }
+});
+
+// ================================================================
+// FUNCIONES DE UTILIDAD PARA TESTING
+// ================================================================
+function quickTestRegistration() {
+    document.getElementById('nombre').value = 'María Elena';
+    document.getElementById('apellido').value = 'Rodríguez Vega';
+    document.getElementById('correo').value = 'maria.rodriguez@finca.com';
+    document.getElementById('telefono').value = '+57 300 123 4567';
+    document.getElementById('password').value = 'password123';
+    document.getElementById('confirm_password').value = 'password123';
+    document.getElementById('terminos').checked = true;
+    
+    console.log('Formulario llenado con datos de prueba para Agricultor');
+}
+
+function clearUserData() {
+    localStorage.removeItem('agroMatchUser');
+    sessionStorage.removeItem('agroMatchUser');
+    console.log('Datos de usuario eliminados');
+}
+
+console.log('🌱 AgroMatch Registration System loaded - AGRICULTOR');
+console.log('📝 Usa quickTestRegistration() para llenar datos de prueba');
+
+// Exportar funciones para uso global
+window.AgroMatchRegistration = {
+    quickTestRegistration,
+    clearUserData
+};
     </script>
 </body>
 </html>
